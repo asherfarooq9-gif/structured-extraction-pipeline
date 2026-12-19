@@ -1,0 +1,10 @@
+Invoice number: INV-240072
+Supplier: Rowan Office Supply
+Issue date: 2025-02-12
+Currency: GBP
+
+Item: Paper sample | 3 | 0.10 | 0.30
+Item: Postage | 2 | 0.15 | 0.30
+Subtotal: 0.60
+Tax: 0.12
+Total: 0.72

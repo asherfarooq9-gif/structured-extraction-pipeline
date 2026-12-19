@@ -1,0 +1,9 @@
+Invoice number: INV-240071
+Supplier: Harbor Design Studio
+Issue date: 2025-02-11
+Currency: USD
+Item: Design review | 2 | 75.00 | 150.00
+Item: Illustration set | 1 | 120.00 | 120.00
+Subtotal: 270.00
+Tax: 27.00
+Total: 297.00
