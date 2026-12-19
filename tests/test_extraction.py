@@ -186,3 +186,14 @@ def test_cli_does_not_emit_invalid_candidate(tmp_path, capsys):
     assert not output.out
     assert "Invalid supplier" not in output.err
     assert "invalid_json_or_invoice_schema" in output.err
+
+
+@pytest.mark.parametrize("attempts", [True, 1.5, float("nan")])
+def test_retry_count_must_be_an_integer(attempts):
+    with pytest.raises(ValueError, match="max_attempts"):
+        extract_invoice("Invoice", DemoProvider(), max_attempts=attempts)
+
+
+def test_invalid_unicode_document_is_rejected():
+    with pytest.raises(ExtractionError, match="UTF-8"):
+        extract_invoice("Invoice \ud800", DemoProvider())

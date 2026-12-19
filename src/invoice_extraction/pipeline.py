@@ -93,9 +93,13 @@ def extract_invoice(
     sleep: Callable[[float], None] = time.sleep,
 ) -> Extraction:
     """Return a validated invoice or raise a sanitized error after bounded attempts."""
-    if not 1 <= max_attempts <= 5:
+    if type(max_attempts) is not int or not 1 <= max_attempts <= 5:
         raise ValueError("max_attempts must be between 1 and 5")
-    if len(document) > MAX_DOCUMENT_BYTES or len(document.encode("utf-8")) > MAX_DOCUMENT_BYTES:
+    try:
+        document_bytes = document.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ExtractionError("document must be valid UTF-8 text") from None
+    if len(document_bytes) > MAX_DOCUMENT_BYTES:
         raise ExtractionError("document exceeds the byte limit")
     if not document.strip() or "\x00" in document:
         raise ExtractionError("document must be nonempty plain text")
