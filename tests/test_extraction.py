@@ -143,6 +143,7 @@ def test_openai_provider_uses_json_mode_and_fixed_endpoint(document, candidate):
     def respond(request):
         assert str(request.url) == "https://api.openai.com/v1/responses"
         assert request.headers["authorization"] == "Bearer fake-key"
+        assert request.headers["accept-encoding"] == "identity"
         body = json.loads(request.content)
         assert body["store"] is False
         assert body["text"] == {"format": {"type": "json_object"}}
@@ -197,3 +198,22 @@ def test_retry_count_must_be_an_integer(attempts):
 def test_invalid_unicode_document_is_rejected():
     with pytest.raises(ExtractionError, match="UTF-8"):
         extract_invoice("Invoice \ud800", DemoProvider())
+
+
+def test_openai_rejects_compressed_responses_before_decoding():
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(
+            200, headers={"Content-Encoding": "gzip"}, stream=httpx.ByteStream(b"fake")
+        )
+    )
+    with httpx.Client(transport=transport) as client:
+        with pytest.raises(ProviderError, match="unsupported content encoding"):
+            OpenAIProvider(client, "fake-key", "fake-model").extract(("document",), None)
+
+
+def test_openai_rejects_excessively_nested_json():
+    payload = "[" * 1500 + "]" * 1500
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, content=payload))
+    with httpx.Client(transport=transport) as client:
+        with pytest.raises(ProviderError, match="expected shape"):
+            OpenAIProvider(client, "fake-key", "fake-model").extract(("document",), None)

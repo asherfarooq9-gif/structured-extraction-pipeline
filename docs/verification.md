@@ -91,3 +91,24 @@ Exit status `0`.
 ```text
 No known vulnerabilities found
 ```
+
+## Hardening verification
+
+The following checks ran after the provider input and response handling changes on 2026-12-19 UTC.
+
+```text
+uv run --locked pytest -q
+32 passed in 0.40s
+
+uv run --locked ruff check .
+All checks passed!
+
+uv run --locked ruff format --check .
+9 files already formatted
+
+uv run --locked bandit -r src
+No issues identified. 339 lines of code scanned. 0 skipped.
+
+Locked runtime dependency export audited with pip-audit 2.10.0
+No known vulnerabilities found.
+```

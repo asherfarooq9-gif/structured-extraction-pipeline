@@ -95,7 +95,10 @@ class OpenAIProvider:
             with self.client.stream(
                 "POST",
                 "https://api.openai.com/v1/responses",
-                headers={"Authorization": f"Bearer {self.api_key}"},
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Accept-Encoding": "identity",
+                },
                 json={
                     "model": self.model,
                     "instructions": instructions,
@@ -112,6 +115,9 @@ class OpenAIProvider:
                     raise TransientProviderError("provider temporarily unavailable")
                 if status != 200:
                     raise ProviderError("provider refused the request")
+                encoding = response.headers.get("content-encoding", "identity").strip().lower()
+                if encoding != "identity":
+                    raise ProviderError("provider returned an unsupported content encoding")
                 raw = bytearray()
                 for chunk in response.iter_bytes(chunk_size=8192):
                     raw.extend(chunk)
@@ -136,5 +142,5 @@ class OpenAIProvider:
             if len(texts) != 1 or not isinstance(texts[0], str):
                 raise ProviderError("provider returned no single JSON output")
             return texts[0]
-        except (ValueError, TypeError, KeyError):
+        except (ValueError, TypeError, KeyError, RecursionError):
             raise ProviderError("provider response did not match the expected shape") from None
